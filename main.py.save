@@ -1,0 +1,20 @@
+import inspect
+import json
+
+_state_log_initialized = True
+
+def log_state():
+    frame_back = inspect.currentframe().f_back
+    local_vars = frame_back.f_locals.copy()
+
+    # Keep only JSON-serializable values
+    serializable_vars = {}
+    for key, value in local_vars.items():
+        try:
+            json.dumps(value)
+            serializable_vars[key] = value
+        except TypeError:
+            pass
+
+    with open("game_state.jsonl", "a") as f:
+        f.write(json.dumps(serializable_vars) + "\n")
