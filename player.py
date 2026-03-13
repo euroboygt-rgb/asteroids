@@ -1,11 +1,36 @@
 from circleshape import CircleShape
-from constants import PLAYER_RADIUS, LINE_WIDTH, PLAYER_TURN_SPEED, PLAYER_SPEED
+from constants import (
+    PLAYER_RADIUS,
+    LINE_WIDTH,
+    PLAYER_TURN_SPEED,
+    PLAYER_SPEED,
+    PLAYER_SHOOT_SPEED,
+    PLAYER_SHOOT_COOLDOWN_SECONDS
+)
+from shot import Shot
 import pygame
+
 
 class Player(CircleShape):
     def __init__(self, x: int, y: int):
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation = 0
+        self.shot_cooldown = 0   # cooldown timer starts at 0
+
+    def shoot(self):
+        # Block shooting if still cooling down
+        if self.shot_cooldown > 0:
+            return
+
+        # Create the shot
+        shot = Shot(self.position.x, self.position.y)
+
+        # Give it velocity in the direction the player is facing
+        direction = pygame.Vector2(0, 1).rotate(self.rotation)
+        shot.velocity = direction * PLAYER_SHOOT_SPEED
+
+        # Reset cooldown
+        self.shot_cooldown = PLAYER_SHOOT_COOLDOWN_SECONDS
 
     def triangle(self):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -39,3 +64,10 @@ class Player(CircleShape):
             self.move(dt)
         if keys[pygame.K_s]:
             self.move(-dt)
+
+        if keys[pygame.K_SPACE]:
+            self.shoot()
+
+        # Decrease cooldown timer
+        if self.shot_cooldown > 0:
+            self.shot_cooldown -= dt
